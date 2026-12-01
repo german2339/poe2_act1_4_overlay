@@ -1,1 +1,0 @@
-# poe2_act1_4_overlay
