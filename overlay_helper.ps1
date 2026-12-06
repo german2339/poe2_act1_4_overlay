@@ -1,7 +1,9 @@
-﻿# PoE2 액트 1~4 무배경 반투명 자동 호버 오버레이 런처 (v8.8 · 무설치)
+﻿# PoE2 액트 1~4 무배경 반투명 자동 호버 오버레이 런처 (v8.9 · 무설치)
 # - 첫 실행 즉시 주 모니터 우측에 자동 표시 (최소화·화면 밖 방지)
 # - --disable-gpu + DWM 프레임 비활성화 + SetWindowRgn + 크로마키(#010203) 결합으로
 #   제목줄/버튼 숨김 시 남던 어두운 배경판과 빈 하단 여백을 완전히 제거
+# - 알트탭 자동 숨김: PoE2 실행 중 다른 창으로 전환 시 자동 숨김 / 게임 복귀 시 무포커스 즉시 복원
+# - 동기화 팝업 차단: 매 실행 Preferences 동기화 차단 패치 + 억제 플래그 + 동일 프로세스 팝업 감시 (localStorage 유지)
 # - B방식 자동 호버: 본문에 0.35초 머무르면 제목·버튼 표시 / 벗어나면 0.3초 뒤 숨김
 # - 보조 단축키:
 #     Ctrl + Alt + ↑ / ↓ : 투명도 +10% / -10%
@@ -23,7 +25,7 @@ $script:lastTitleLG = ''
 
 $script:UI_STRINGS = @{
     kr = @{
-        appTitle        = 'PoE2 액트 1~4 오버레이 (v8.8)'
+        appTitle        = 'PoE2 액트 1~4 오버레이 (v8.9)'
         alreadyRunning  = "PoE2 오버레이가 이미 실행 중입니다.`r`n작업 표시줄 우측 하단 트레이 아이콘을 확인해 주세요."
         missingHtml     = "같은 폴더에 index.html (또는 가이드 HTML) 파일이 없습니다.`r`nZIP 파일의 압축을 모두 푼 뒤 실행해 주세요."
         missingBrowser  = 'Microsoft Edge 또는 Chrome 브라우저를 찾을 수 없습니다.'
@@ -35,10 +37,10 @@ $script:UI_STRINGS = @{
         syncOff         = '연동OFF'
         syncLog         = '로그'
         trayPrefix      = 'PoE2 오버레이'
-        miHeader        = 'PoE2 액트 1~4 무배경 오버레이 (v8.8)'
+        miHeader        = 'PoE2 액트 1~4 무배경 오버레이 (v8.9)'
         miAuto          = '자동 호버 모드 (기본)'
         miLocked        = '완전 고정 투과 — 호버 잠금 (Ctrl+Alt+T)'
-        miChroma        = '빈 배경 완전 투명 (크로마키)'
+        miAltTab        = '게임 알트탭 시 자동 숨김 (기본)'
         miAutoSync      = '자동 구역 연동 (로그 1순위 · OCR 2순위)'
         miModeA         = '완료 방식 A — 다음 구역 자동 완료 (기본)'
         miModeB         = '완료 방식 B — 수동 체크 + 경유 보정'
@@ -50,9 +52,7 @@ $script:UI_STRINGS = @{
         tipAutoBody     = '0.35초 머무르면 제목·버튼 표시 / 본문은 항시 클릭 투과'
         tipLockTitle    = '완전 고정 투과 모드'
         tipLockBody     = '호버해도 버튼이 열리지 않습니다. 해제: Ctrl+Alt+T'
-        tipAlwaysTitle  = '항상 표시 모드'
-        tipAlwaysBody   = '제목·버튼을 항상 표시합니다 (본문은 투과 유지)'
-        tipRunTitle     = 'PoE2 무배경 오버레이 실행됨 (v8.8)'
+        tipRunTitle     = 'PoE2 무배경 오버레이 실행됨 (v8.9)'
         tipRunLog       = '자동 연동 활성: {0} (완료 방식 {1})'
         tipRunOcr       = '로그 미감지 — 2순위 OCR 대기 (트레이 또는 [경로]에서 직접 설정)'
         dlgTitle        = 'PoE2 게임 로그 경로 설정 (KakaoClient / Client.txt)'
@@ -77,7 +77,7 @@ $script:UI_STRINGS = @{
         dlgInvalid      = '유효한 KakaoClient.txt 또는 Client.txt 파일을 찾을 수 없습니다.'
     }
     en = @{
-        appTitle        = 'PoE2 Act 1-4 Overlay (v8.8)'
+        appTitle        = 'PoE2 Act 1-4 Overlay (v8.9)'
         alreadyRunning  = "PoE2 Overlay is already running.`r`nCheck the system tray icon in the bottom-right taskbar."
         missingHtml     = "index.html (or guide HTML) was not found in this folder.`r`nPlease extract all files from the ZIP archive before running."
         missingBrowser  = 'Microsoft Edge or Google Chrome could not be found.'
@@ -89,10 +89,10 @@ $script:UI_STRINGS = @{
         syncOff         = 'OFF'
         syncLog         = 'Log'
         trayPrefix      = 'PoE2 Overlay'
-        miHeader        = 'PoE2 Act 1-4 Translucent Overlay (v8.8)'
+        miHeader        = 'PoE2 Act 1-4 Translucent Overlay (v8.9)'
         miAuto          = 'Auto-Hover Mode (Default)'
         miLocked        = 'Full Click-Through — Hover Lock (Ctrl+Alt+T)'
-        miChroma        = 'Transparent Empty Backdrop (Chroma Key)'
+        miAltTab        = 'Auto-Hide on Game Alt-Tab (Default)'
         miAutoSync      = 'Auto-Zone Sync (P1 Log · P2 Screen OCR)'
         miModeA         = 'Mode A — Auto-Complete Previous Zone (Default)'
         miModeB         = 'Mode B — Manual Checkboxes + Visit History'
@@ -104,9 +104,7 @@ $script:UI_STRINGS = @{
         tipAutoBody     = 'Hover 0.35s to show controls / Body remains click-through'
         tipLockTitle    = 'Hover Lock Mode'
         tipLockBody     = 'Hovering will not reveal controls. Press Ctrl+Alt+T to unlock.'
-        tipAlwaysTitle  = 'Always-Show Controls Mode'
-        tipAlwaysBody   = 'Top/bottom bars stay visible (body remains click-through)'
-        tipRunTitle     = 'PoE2 Translucent Overlay Running (v8.8)'
+        tipRunTitle     = 'PoE2 Translucent Overlay Running (v8.9)'
         tipRunLog       = 'Auto-Sync Active: {0} (Completion Mode {1})'
         tipRunOcr       = 'Log not found — P2 Screen OCR Standby (set folder via [Path] or tray)'
         dlgTitle        = 'PoE2 Game Log Path Settings (Client.txt / KakaoClient.txt)'
@@ -155,7 +153,7 @@ if (-not $mutexCreated) {
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $htmlPath = ''
-foreach ($candName in @('index.html', 'poe2_act1_4_guide_v8_8.html', 'poe2_act1_4_guide.html')) {
+foreach ($candName in @('index.html', 'poe2_act1_4_guide_v8_9.html', 'poe2_act1_4_guide_v8_8.html', 'poe2_act1_4_guide.html')) {
     $candPath = Join-Path $scriptDir $candName
     if (Test-Path -LiteralPath $candPath -PathType Leaf) {
         $htmlPath = $candPath
@@ -181,6 +179,7 @@ if (-not $htmlPath) {
 # Win32 API & Hotkey NativeWindow (Strict C# 5.0 syntax for Windows PowerShell 5.1)
 $csharpCode = @"
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -226,6 +225,15 @@ public static class Poe2OverlayWin32 {
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("user32.dll")]
+    public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 
     [DllImport("user32.dll")]
     public static extern bool IsWindow(IntPtr hWnd);
@@ -290,6 +298,8 @@ public static class Poe2OverlayWin32 {
     [DllImport("user32.dll")]
     public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
+    public const uint WM_CLOSE = 0x0010;
+
     public const int DWMWA_NCRENDERING_POLICY = 2;
     public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
@@ -326,6 +336,11 @@ public static class Poe2OverlayWin32 {
 
     public const int VK_LBUTTON = 0x01;
     public const int VK_RBUTTON = 0x02;
+
+    // 35ms 루프에서 반복적인 프로세스 조회 부하를 방지하기 위한 캐시
+    private static IntPtr _cachedFgHwnd = IntPtr.Zero;
+    private static uint _cachedFgPid = 0;
+    private static bool _cachedFgIsPoe2 = false;
 
     public static double GetWindowDpiScale(IntPtr hWnd, double fallbackScale) {
         try {
@@ -370,6 +385,94 @@ public static class Poe2OverlayWin32 {
         return sb.ToString();
     }
 
+    public static uint GetProcessId(IntPtr hWnd) {
+        if (hWnd == IntPtr.Zero || !IsWindow(hWnd)) return 0;
+        uint pid = 0;
+        GetWindowThreadProcessId(hWnd, out pid);
+        return pid;
+    }
+
+    public static bool IsSameProcess(IntPtr hWndA, IntPtr hWndB) {
+        uint pidA = GetProcessId(hWndA);
+        uint pidB = GetProcessId(hWndB);
+        return pidA != 0 && pidA == pidB;
+    }
+
+    private static bool IsPoE2Process(uint pid) {
+        if (pid == 0) return false;
+        Process proc = null;
+        try {
+            proc = Process.GetProcessById((int)pid);
+            if (proc != null && !string.IsNullOrEmpty(proc.ProcessName)) {
+                return proc.ProcessName.StartsWith("PathOfExile", StringComparison.OrdinalIgnoreCase);
+            }
+        } catch {
+        } finally {
+            if (proc != null) {
+                try { proc.Dispose(); } catch {}
+            }
+        }
+        return false;
+    }
+
+    // 창 클래스(POEWindowClass) 또는 프로세스명(PathOfExile*) 검증으로 탐색기 폴더 오탐 방지
+    public static bool IsPoE2Window(IntPtr hWnd) {
+        if (hWnd == IntPtr.Zero || !IsWindow(hWnd)) return false;
+        uint pid = GetProcessId(hWnd);
+        if (hWnd == _cachedFgHwnd && pid != 0 && pid == _cachedFgPid) {
+            return _cachedFgIsPoe2;
+        }
+        bool matched = false;
+        string cls = ReadClassName(hWnd);
+        if (string.Equals(cls, "POEWindowClass", StringComparison.OrdinalIgnoreCase)) {
+            matched = true;
+        } else {
+            string t = ReadTitle(hWnd);
+            if (string.Equals(t, "Path of Exile 2", StringComparison.OrdinalIgnoreCase) && IsPoE2Process(pid)) {
+                matched = true;
+            }
+        }
+        _cachedFgHwnd = hWnd;
+        _cachedFgPid = pid;
+        _cachedFgIsPoe2 = matched;
+        return matched;
+    }
+
+    // 동일 격리 브라우저 프로세스(overlayPid)에서 뜬 동기화·로그인·환영 팝업 창만 안전하게 닫음
+    private static readonly string[] SyncPopupKeywords = new string[] {
+        "동기화", "sync", "로그인", "sign in", "프로필", "profile",
+        "계정", "account", "환영", "welcome",
+        "시작하기", "get started", "가져오기", "import", "microsoft edge",
+        "게스트", "guest", "새 탭", "new tab"
+    };
+
+    public static void DismissBrowserSyncPopups(IntPtr overlayHwnd) {
+        if (overlayHwnd == IntPtr.Zero || !IsWindow(overlayHwnd)) return;
+        uint overlayPid = GetProcessId(overlayHwnd);
+        if (overlayPid == 0) return;
+
+        EnumWindows(delegate(IntPtr hWnd, IntPtr lParam) {
+            if (hWnd == overlayHwnd || !IsWindowVisible(hWnd)) return true;
+            if (GetProcessId(hWnd) != overlayPid) return true;
+
+            string cls = ReadClassName(hWnd);
+            if (!cls.StartsWith("Chrome_WidgetWin", StringComparison.OrdinalIgnoreCase)) return true;
+
+            string t = ReadTitle(hWnd);
+            if (string.IsNullOrEmpty(t)) return true;
+            if (t.IndexOf("PoE2", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (t.IndexOf("[OP:", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+
+            for (int i = 0; i < SyncPopupKeywords.Length; i++) {
+                if (t.IndexOf(SyncPopupKeywords[i], StringComparison.OrdinalIgnoreCase) >= 0) {
+                    PostMessage(hWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+                    break;
+                }
+            }
+            return true;
+        }, IntPtr.Zero);
+    }
+
     // 숨겨지거나 최소화된 브라우저 오버레이 창도 놓치지 않고 탐색
     public static IntPtr FindOverlayWindow(string marker) {
         IntPtr foundVisible = IntPtr.Zero;
@@ -382,7 +485,7 @@ public static class Poe2OverlayWin32 {
             string cls = ReadClassName(hWnd);
             bool isChromium = cls.StartsWith("Chrome_WidgetWin", StringComparison.OrdinalIgnoreCase);
             bool hasTag = t.IndexOf("[OP:", StringComparison.OrdinalIgnoreCase) >= 0;
-            if (!isChromium && !hasTag) {
+            if (!isChromium || !hasTag) {
                 return true;
             }
             if (IsWindowVisible(hWnd)) {
@@ -494,10 +597,12 @@ public static class Poe2OverlayWin32 {
         SetWindowRgn(hWnd, IntPtr.Zero, true);
     }
 
-    public static IntPtr FindGameWindow() {
+    // PoE2 게임 창 탐색 (최소화 상태 포함 여부 선택 가능 · 프로세스 검증)
+    public static IntPtr FindGameWindow(bool includeMinimized) {
         IntPtr found = IntPtr.Zero;
         EnumWindows(delegate(IntPtr hWnd, IntPtr lParam) {
-            if (!IsWindowVisible(hWnd) || IsIconic(hWnd)) return true;
+            if (!IsWindowVisible(hWnd)) return true;
+            if (!includeMinimized && IsIconic(hWnd)) return true;
             string cls = ReadClassName(hWnd);
             if (string.Equals(cls, "POEWindowClass", StringComparison.OrdinalIgnoreCase)) {
                 found = hWnd;
@@ -505,8 +610,11 @@ public static class Poe2OverlayWin32 {
             }
             string t = ReadTitle(hWnd);
             if (string.Equals(t, "Path of Exile 2", StringComparison.OrdinalIgnoreCase)) {
-                found = hWnd;
-                return false;
+                uint pid = GetProcessId(hWnd);
+                if (IsPoE2Process(pid)) {
+                    found = hWnd;
+                    return false;
+                }
             }
             return true;
         }, IntPtr.Zero);
@@ -600,7 +708,6 @@ public static class Poe2OverlayWin32 {
             if (rawBmp != null) rawBmp.Dispose();
         }
     }
-
 }
 
 public class Poe2HotkeySink : NativeWindow {
@@ -628,6 +735,16 @@ Add-Type -TypeDefinition $csharpCode -ReferencedAssemblies System.Windows.Forms,
 
 # Per-Monitor DPI v2 활성화
 [Poe2OverlayWin32]::EnablePerMonitorDpi()
+
+$script:selfPid = [uint32]([System.Diagnostics.Process]::GetCurrentProcess().Id)
+$script:utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+function Write-Utf8Atomic([string]$path, [string]$content) {
+    $tmpPath = "$path.tmp"
+    [System.IO.File]::WriteAllText($tmpPath, $content, $script:utf8NoBom)
+    [System.IO.File]::Copy($tmpPath, $path, $true)
+    Remove-Item -LiteralPath $tmpPath -Force -ErrorAction SilentlyContinue
+}
 
 # Edge / Chrome / Whale 탐색
 function Find-ChromiumBrowser {
@@ -660,24 +777,36 @@ if (-not $browserExe) {
     exit 1
 }
 
-# v8.8 전용 프로필 (첫 실행 동기화·로그인 팝업 방지용 초기 설정 사전 생성)
+# v8.9 전용 프로필:
+# - Default\Local Storage\leveldb(체크·메모·UI 설정)는 100% 보존
+# - Default\Preferences는 PS 5.1 JSON DateTime 변환 오류 없이 매 실행 깨끗한 동기화 차단 JSON으로 갱신
+# - Local State는 os_crypt 보존을 위해 미존재 시에만 초기 생성
 $profileDir = Join-Path $env:LocalAppData 'PoE2ActGuideOverlayV74'
 $defaultProfileDir = Join-Path $profileDir 'Default'
 if (-not (Test-Path -LiteralPath $defaultProfileDir)) {
     New-Item -ItemType Directory -Path $defaultProfileDir -Force | Out-Null
 }
-try {
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $firstRunFile = Join-Path $profileDir 'First Run'
-    if (-not (Test-Path -LiteralPath $firstRunFile)) {
-        [System.IO.File]::WriteAllText($firstRunFile, '', $utf8NoBom)
-    }
-    $prefsFile = Join-Path $defaultProfileDir 'Preferences'
-    if (-not (Test-Path -LiteralPath $prefsFile)) {
-        $prefsJson = '{"browser":{"has_seen_welcome_page":true,"show_hub_apps_tower":false},"fre":{"has_user_completed_fre":true},"signin":{"allowed":false,"allowed_on_next_startup":false},"sync":{"suppress_start":true},"sync_promo":{"show_on_first_run_allowed":false},"first_run_tabs":[]}'
-        [System.IO.File]::WriteAllText($prefsFile, $prefsJson, $utf8NoBom)
-    }
-} catch {}
+
+function Patch-BrowserProfile {
+    try {
+        $firstRunFile = Join-Path $profileDir 'First Run'
+        if (-not (Test-Path -LiteralPath $firstRunFile)) {
+            [System.IO.File]::WriteAllText($firstRunFile, '', $script:utf8NoBom)
+        }
+
+        $prefsFile = Join-Path $defaultProfileDir 'Preferences'
+        $prefsJson = '{"browser":{"has_seen_welcome_page":true,"show_hub_apps_tower":false},"fre":{"has_user_completed_fre":true},"signin":{"allowed":false,"allowed_on_next_startup":false,"implicit_signin_allowed":false},"sync":{"suppress_start":true,"requested":false},"sync_promo":{"show_on_first_run_allowed":false,"user_skipped":true,"view_count":99},"edge":{"first_run_completed":true,"implicit_signin_enabled":false,"show_signin_promo":false,"sync_consent_shown":true,"auto_import_at_first_run_completed":true,"import_from_other_browser_prompt_shown":true},"profile":{"exit_type":"Normal","exited_cleanly":true},"first_run_tabs":[]}'
+        Write-Utf8Atomic $prefsFile $prefsJson
+
+        $localStateFile = Join-Path $profileDir 'Local State'
+        if (-not (Test-Path -LiteralPath $localStateFile)) {
+            $localStateJson = '{"browser":{"has_seen_welcome_page":true},"fre":{"has_user_completed_fre":true},"edge":{"first_run_completed":true,"fre":{"has_user_completed_fre":true}}}'
+            Write-Utf8Atomic $localStateFile $localStateJson
+        }
+    } catch {}
+}
+
+Patch-BrowserProfile
 
 # 주 모니터 우측 배치 좌표 계산 (물리 픽셀 & Chromium DIP 동시 준비)
 $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
@@ -720,8 +849,7 @@ function Save-WindowBounds([int]$bx, [int]$by, [int]$bw, [int]$bh) {
     try {
         if (-not (Test-BoundsOnScreen $bx $by $bw $bh)) { return }
         $json = '{"x":' + $bx + ',"y":' + $by + ',"w":' + $bw + ',"h":' + $bh + '}'
-        $enc = New-Object System.Text.UTF8Encoding($false)
-        [System.IO.File]::WriteAllText($boundsFile, $json, $enc)
+        Write-Utf8Atomic $boundsFile $json
     } catch {}
 }
 
@@ -744,6 +872,7 @@ $winDipW = [int]([Math]::Round($physW / $dpiScale))
 $winDipH = [int]([Math]::Round($physH / $dpiScale))
 
 $syncConfigFile = Join-Path $profileDir 'sync_config.json'
+
 $script:tcpListener = $null
 $script:syncPort = 0
 try {
@@ -757,29 +886,38 @@ try {
 $langQuery = if ($script:uiLang -eq 'en') { '&lang=en' } else { '&lang=ko' }
 $portQuery = if ($script:syncPort -gt 0) { "&port=$($script:syncPort)" } else { '' }
 $fileUri = (New-Object System.Uri($htmlPath)).AbsoluteUri + '?overlay=1' + $langQuery + $portQuery + '#overlay'
+
+# Default 프로필 고정(localStorage 유지) + 동기화/로그인/FRE 억제 플래그
 $browserArgs = @(
     "--app=$fileUri",
     "--user-data-dir=`"$profileDir`"",
+    "--profile-directory=Default",
     "--window-size=$winDipW,$winDipH",
     "--window-position=$dipX,$dipY",
     "--disable-gpu",
     "--disable-direct-composition",
     "--disable-background-mode",
     "--disable-sync",
+    "--disable-sync-preferences",
     "--disable-signin-promo",
+    "--disable-extensions",
+    "--disable-default-apps",
+    "--disable-component-update",
+    "--disable-search-engine-choice-screen",
+    "--disable-client-side-phishing-detection",
     "--deny-permission-prompts",
     "--no-first-run",
     "--no-default-browser-check",
-    "--disable-features=Translate,msImplicitSignIn,msEdgeAccountConsistency,msEdgeOnRamp,msProfileSync,msEdgeFRE"
+    "--noerrdialogs",
+    "--disable-features=Translate,msImplicitSignIn,msImplicitSignInWithAccountManager,msEdgeAccountConsistency,msEdgeOnRamp,msProfileSync,msEdgeFRE,msEdgeFirstRun,msEdgeSignInPromo,msEdgeSignInOnFirstRun,msEdgeAutoImport,msTokenBroker,msEdgeProfileSignIn,msEdgeFreWelcome,msEdgeSync,msEdgeSignInModal,msEdgeWebAccountManager,OptimizationGuideModelDownloading"
 )
 
-$script:deferBrowserLaunch = $true
-
 # =============================================================================
-# 상태 변수 (B방식: 350ms 호버 표시 / 300ms 이탈 숨김)
+# 상태 변수 (B방식: 350ms 호버 표시 / 300ms 이탈 숨김 + 알트탭 자동 숨김)
 # =============================================================================
-$HOVER_REVEAL_MS = 350
-$LEAVE_HIDE_MS   = 300
+$HOVER_REVEAL_MS    = 350
+$LEAVE_HIDE_MS      = 300
+$ALTTAB_DEBOUNCE_MS = 250
 
 $script:sw              = [System.Diagnostics.Stopwatch]::StartNew()
 $script:targetHwnd      = [IntPtr]::Zero
@@ -787,6 +925,8 @@ $script:everFound       = $false
 $script:lostTicks       = 0
 $script:startTime       = Get-Date
 $script:startupFixUntil = [int64]0
+$script:syncGuardUntil  = [int64]0
+$script:lastPopupChk    = [int64]0
 
 $script:currentOpacity  = 80
 $script:lastTitleOp     = -1
@@ -795,7 +935,16 @@ $script:lastTitleCM     = ''
 $script:isHidden        = $false
 $script:chromaEnabled   = $true
 
-# 동작 모드: 'auto' (B방식 기본), 'locked' (완전 고정 투과), 'always' (버튼 항상 표시)
+# 알트탭 자동 숨김 상태 (게임 창 핸들 캐시로 35ms 루프 부하 최소화)
+$script:altTabHideEnabled  = $true
+$script:autoHiddenByAltTab = $false
+$script:altTabManualPeek   = $false
+$script:altTabAwaySince    = [int64]0
+$script:pendingShowNA      = $false
+$script:cachedGameHwnd     = [IntPtr]::Zero
+$script:lastGameScanTick   = [int64]0
+
+# POE2_STEP3_CLEANUP: 동작 모드: 'auto' (B방식 기본), 'locked' (완전 고정 투과)
 $script:behaviorMode    = 'auto'
 
 $script:uiRevealed      = $true
@@ -820,6 +969,9 @@ $script:metaCB = 0
 $script:metaM  = 'A'
 $script:metaBU = 0
 $script:metaLK = 0
+$script:metaCH = 0
+$script:metaMT = 0
+$script:metaMB = 0
 $script:lastFitNonce = 0
 $script:pendingFitW = 0
 $script:pendingFitCH = 0
@@ -870,6 +1022,7 @@ function Load-SyncConfig {
         if ($cfg.completeMode -eq 'B' -or $cfg.completeMode -eq 'A') { $script:completeMode = [string]$cfg.completeMode }
         if ($cfg.customLogPath) { $script:customLogPath = [string]$cfg.customLogPath }
         if ($null -ne $cfg.promptedMissing) { $script:promptedMissing = [bool]$cfg.promptedMissing }
+        if ($null -ne $cfg.altTabHide) { $script:altTabHideEnabled = [bool]$cfg.altTabHide }
     } catch {}
 }
 
@@ -877,11 +1030,11 @@ function Save-SyncConfig {
     try {
         $asVal = if ($script:autoSyncEnabled) { 'true' } else { 'false' }
         $pmVal = if ($script:promptedMissing) { 'true' } else { 'false' }
+        $atVal = if ($script:altTabHideEnabled) { 'true' } else { 'false' }
         $cmVal = if ($script:completeMode -eq 'B') { 'B' } else { 'A' }
         $lpEsc = Escape-JsString $script:customLogPath
-        $json = '{"autoSync":' + $asVal + ',"completeMode":"' + $cmVal + '","customLogPath":"' + $lpEsc + '","promptedMissing":' + $pmVal + '}'
-        $enc = New-Object System.Text.UTF8Encoding($false)
-        [System.IO.File]::WriteAllText($syncConfigFile, $json, $enc)
+        $json = '{"autoSync":' + $asVal + ',"completeMode":"' + $cmVal + '","customLogPath":"' + $lpEsc + '","promptedMissing":' + $pmVal + ',"altTabHide":' + $atVal + '}'
+        Write-Utf8Atomic $syncConfigFile $json
     } catch {}
 }
 
@@ -903,6 +1056,26 @@ function Build-SyncJson {
         '"trayAS":' + $tAS + ',' +
         '"trayCM":"' + $tCM + '"' +
         '}'
+}
+
+function Send-HttpResponse($stream, [string]$statusLine, [string]$contentType, [string]$bodyText) {
+    $bodyBytes = if ($bodyText) { [System.Text.Encoding]::UTF8.GetBytes($bodyText) } else { New-Object byte[] 0 }
+    $header = "HTTP/1.1 $statusLine`r`n" +
+        "Access-Control-Allow-Origin: *`r`n" +
+        "Access-Control-Allow-Methods: GET, OPTIONS`r`n" +
+        "Access-Control-Allow-Headers: *`r`n" +
+        "Access-Control-Allow-Private-Network: true`r`n" +
+        "Cache-Control: no-store, no-cache, must-revalidate`r`n"
+    if ($contentType) {
+        $header += "Content-Type: $contentType`r`n"
+    }
+    $header += "Content-Length: $($bodyBytes.Length)`r`nConnection: close`r`n`r`n"
+    $hdrBytes = [System.Text.Encoding]::ASCII.GetBytes($header)
+    $stream.Write($hdrBytes, 0, $hdrBytes.Length)
+    if ($bodyBytes.Length -gt 0) {
+        $stream.Write($bodyBytes, 0, $bodyBytes.Length)
+    }
+    $stream.Flush()
 }
 
 function Service-SyncTcpRequests {
@@ -940,44 +1113,13 @@ function Service-SyncTcpRequests {
                 }
 
                 if ($reqLine.StartsWith('OPTIONS ')) {
-                    $optHdr = "HTTP/1.1 204 No Content`r`n" +
-                        "Access-Control-Allow-Origin: *`r`n" +
-                        "Access-Control-Allow-Methods: GET, OPTIONS`r`n" +
-                        "Access-Control-Allow-Headers: *`r`n" +
-                        "Access-Control-Allow-Private-Network: true`r`n" +
-                        "Content-Length: 0`r`n" +
-                        "Connection: close`r`n`r`n"
-                    $optBytes = [System.Text.Encoding]::ASCII.GetBytes($optHdr)
-                    $stream.Write($optBytes, 0, $optBytes.Length)
-                    $stream.Flush()
+                    Send-HttpResponse $stream '204 No Content' '' ''
                 } elseif ($reqLine -match '^GET\s+/sync\.js') {
                     $bodyJs = 'window.__POE2_SYNC__=' + (Build-SyncJson) + ';'
-                    $bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($bodyJs)
-                    $header = "HTTP/1.1 200 OK`r`n" +
-                        "Content-Type: application/javascript; charset=utf-8`r`n" +
-                        "Access-Control-Allow-Origin: *`r`n" +
-                        "Access-Control-Allow-Private-Network: true`r`n" +
-                        "Cache-Control: no-store, no-cache, must-revalidate`r`n" +
-                        "Content-Length: $($bodyBytes.Length)`r`n" +
-                        "Connection: close`r`n`r`n"
-                    $hdrBytes = [System.Text.Encoding]::ASCII.GetBytes($header)
-                    $stream.Write($hdrBytes, 0, $hdrBytes.Length)
-                    $stream.Write($bodyBytes, 0, $bodyBytes.Length)
-                    $stream.Flush()
+                    Send-HttpResponse $stream '200 OK' 'application/javascript; charset=utf-8' $bodyJs
                 } else {
                     $bodyJson = Build-SyncJson
-                    $bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($bodyJson)
-                    $header = "HTTP/1.1 200 OK`r`n" +
-                        "Content-Type: application/json; charset=utf-8`r`n" +
-                        "Access-Control-Allow-Origin: *`r`n" +
-                        "Access-Control-Allow-Private-Network: true`r`n" +
-                        "Cache-Control: no-store, no-cache, must-revalidate`r`n" +
-                        "Content-Length: $($bodyBytes.Length)`r`n" +
-                        "Connection: close`r`n`r`n"
-                    $hdrBytes = [System.Text.Encoding]::ASCII.GetBytes($header)
-                    $stream.Write($hdrBytes, 0, $hdrBytes.Length)
-                    $stream.Write($bodyBytes, 0, $bodyBytes.Length)
-                    $stream.Flush()
+                    Send-HttpResponse $stream '200 OK' 'application/json; charset=utf-8' $bodyJson
                 }
             } catch {
             } finally {
@@ -1098,18 +1240,18 @@ function Find-PoE2LogFile {
             }
             $vdf = Join-Path $sr 'steamapps\libraryfolders.vdf'
             if (Test-Path -LiteralPath $vdf) {
-            $vdfTxt = [System.IO.File]::ReadAllText($vdf)
-            $ms = [regex]::Matches($vdfTxt, '"path"\s+"([^"]+)"')
-            foreach ($m in $ms) {
-                $libRoot = $m.Groups[1].Value.Replace('\\', '\')
-                foreach ($lf in @('steamapps\common\Path of Exile 2\logs\Client.txt', 'steamapps\common\Path of Exile 2\logs\KakaoClient.txt')) {
-                    $cand = Join-Path $libRoot $lf
-                    if (Test-Path -LiteralPath $cand -PathType Leaf) {
-                        $found += (Get-Item -LiteralPath $cand)
+                $vdfTxt = [System.IO.File]::ReadAllText($vdf)
+                $ms = [regex]::Matches($vdfTxt, '"path"\s+"([^"]+)"')
+                foreach ($m in $ms) {
+                    $libRoot = $m.Groups[1].Value.Replace('\\', '\')
+                    foreach ($lf in @('steamapps\common\Path of Exile 2\logs\Client.txt', 'steamapps\common\Path of Exile 2\logs\KakaoClient.txt')) {
+                        $cand = Join-Path $libRoot $lf
+                        if (Test-Path -LiteralPath $cand -PathType Leaf) {
+                            $found += (Get-Item -LiteralPath $cand)
+                        }
                     }
                 }
             }
-        }
         }
     } catch {}
 
@@ -1341,9 +1483,12 @@ function Init-WinRtOcr {
 }
 
 function Poll-TopRightOcr([IntPtr]$overlayHwnd) {
-    if (-not $script:autoSyncEnabled -or $script:logActive) { return }
+    if (-not $script:autoSyncEnabled -or $script:logActive -or $script:autoHiddenByAltTab) { return }
+    # PoE2가 포그라운드가 아닐 때 다른 창 화면을 오탐 캡처하지 않도록 차단
+    $fgForOcr = [Poe2OverlayWin32]::GetForegroundWindow()
+    if (-not [Poe2OverlayWin32]::IsPoE2Window($fgForOcr)) { return }
     if (-not (Init-WinRtOcr)) { return }
-    $gameHwnd = [Poe2OverlayWin32]::FindGameWindow()
+    $gameHwnd = [Poe2OverlayWin32]::FindGameWindow($false)
     if ($gameHwnd -eq [IntPtr]::Zero) { return }
     $pngBytes = [Poe2OverlayWin32]::CaptureTopRightOcrPng($gameHwnd, $overlayHwnd)
     if (-not $pngBytes -or $pngBytes.Length -lt 64) { return }
@@ -1576,7 +1721,6 @@ if ($initialLog) {
 $script:startTime = Get-Date
 Start-Process -FilePath $browserExe -ArgumentList $browserArgs -WindowStyle Normal | Out-Null
 
-
 # 트레이 아이콘 생성
 $bmp = New-Object System.Drawing.Bitmap(16, 16)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -1600,7 +1744,7 @@ function Apply-TrayLanguage {
     if ($script:miHeader)   { $script:miHeader.Text   = (S 'miHeader') }
     if ($script:miAuto)     { $script:miAuto.Text     = (S 'miAuto') }
     if ($script:miLocked)   { $script:miLocked.Text   = (S 'miLocked') }
-    if ($script:miChroma)   { $script:miChroma.Text   = (S 'miChroma') }
+    if ($script:miAltTab)   { $script:miAltTab.Text   = (S 'miAltTab') }
     if ($script:miAutoSync) { $script:miAutoSync.Text = (S 'miAutoSync') }
     if ($script:miModeA)    { $script:miModeA.Text    = (S 'miModeA') }
     if ($script:miModeB)    { $script:miModeB.Text    = (S 'miModeB') }
@@ -1619,7 +1763,7 @@ function Update-TrayText {
     $tray.Text = $tt
     if ($script:miAuto)     { $script:miAuto.Checked     = ($script:behaviorMode -ne 'locked') }
     if ($script:miLocked)   { $script:miLocked.Checked   = ($script:behaviorMode -eq 'locked') }
-    if ($script:miChroma)   { $script:miChroma.Checked   = $script:chromaEnabled }
+    if ($script:miAltTab)   { $script:miAltTab.Checked   = $script:altTabHideEnabled }
     if ($script:miAutoSync) { $script:miAutoSync.Checked = $script:autoSyncEnabled }
     if ($script:miModeA)    { $script:miModeA.Checked    = ($script:completeMode -eq 'A') }
     if ($script:miModeB)    { $script:miModeB.Checked    = ($script:completeMode -eq 'B') }
@@ -1653,31 +1797,72 @@ function Apply-ClipCached([IntPtr]$hwnd, [bool]$clipped, [int]$l, [int]$t, [int]
     }
 }
 
+function Flush-PendingShow([IntPtr]$hwnd, [bool]$keepTopmost) {
+    if ($script:pendingShowNA) {
+        $script:pendingShowNA = $false
+        if ($hwnd -ne [IntPtr]::Zero -and [Poe2OverlayWin32]::IsWindow($hwnd)) {
+            [Poe2OverlayWin32]::ShowWindow($hwnd, [Poe2OverlayWin32]::SW_SHOWNA) | Out-Null
+            if ($keepTopmost) {
+                [Poe2OverlayWin32]::SetWindowPos($hwnd, [Poe2OverlayWin32]::HWND_TOPMOST, 0, 0, 0, 0, [Poe2OverlayWin32]::SWP_NOMOVE -bor [Poe2OverlayWin32]::SWP_NOSIZE -bor [Poe2OverlayWin32]::SWP_NOACTIVATE) | Out-Null
+            }
+        }
+    }
+}
+
 function Set-BehaviorMode([string]$newMode, [bool]$notify) {
     $script:behaviorMode = $newMode
     $script:hoverStartTick = 0
     $script:leaveStartTick = 0
     if ($newMode -eq 'locked') {
         $script:uiRevealed = $false
-    } elseif ($newMode -eq 'always') {
-        $script:uiRevealed = $true
     }
     Update-TrayText
     if ($notify) {
         switch ($newMode) {
             'auto'   { $tray.ShowBalloonTip(1600, (S 'tipAutoTitle'), (S 'tipAutoBody'), [System.Windows.Forms.ToolTipIcon]::Info) }
             'locked' { $tray.ShowBalloonTip(1600, (S 'tipLockTitle'), (S 'tipLockBody'), [System.Windows.Forms.ToolTipIcon]::Info) }
-            'always' { $tray.ShowBalloonTip(1600, (S 'tipAlwaysTitle'), (S 'tipAlwaysBody'), [System.Windows.Forms.ToolTipIcon]::Info) }
         }
     }
 }
 
 function Toggle-Visibility {
     if ($script:targetHwnd -eq [IntPtr]::Zero -or -not [Poe2OverlayWin32]::IsWindow($script:targetHwnd)) { return }
+
+    # 알트탭 자동 숨김 상태에서 수동으로 열면 잠깐 열람 유지 (PoE2 복귀 시 자동 해제)
+    if ($script:autoHiddenByAltTab) {
+        $script:autoHiddenByAltTab = $false
+        $script:altTabManualPeek = $true
+        $script:altTabAwaySince = 0
+        $script:isHidden = $false
+        $script:pendingShowNA = $false
+        $script:lastStyleKey = ''
+        $script:lastRgnKey = ''
+        $script:lastDwmKey = ''
+        [Poe2OverlayWin32]::ShowWindow($script:targetHwnd, [Poe2OverlayWin32]::SW_SHOWNA) | Out-Null
+        return
+    }
+
+    # 알트탭 수동 열람 중 다시 Ctrl+Alt+H로 닫으면 자동 숨김 대기 상태로 복귀 (PoE2 복귀 시 자동 표시)
+    if ($script:altTabManualPeek -and $script:altTabHideEnabled) {
+        $fgNow = [Poe2OverlayWin32]::GetForegroundWindow()
+        $gameNow = [Poe2OverlayWin32]::FindGameWindow($true)
+        if ($gameNow -ne [IntPtr]::Zero -and (-not [Poe2OverlayWin32]::IsPoE2Window($fgNow))) {
+            $script:altTabManualPeek = $false
+            $script:autoHiddenByAltTab = $true
+            $script:altTabAwaySince = 0
+            $script:pendingShowNA = $false
+            [Poe2OverlayWin32]::ShowWindow($script:targetHwnd, [Poe2OverlayWin32]::SW_HIDE) | Out-Null
+            return
+        }
+    }
+
     $script:isHidden = -not $script:isHidden
     if ($script:isHidden) {
+        $script:altTabManualPeek = $false
+        $script:pendingShowNA = $false
         [Poe2OverlayWin32]::ShowWindow($script:targetHwnd, [Poe2OverlayWin32]::SW_HIDE) | Out-Null
     } else {
+        $script:pendingShowNA = $false
         [Poe2OverlayWin32]::ShowWindow($script:targetHwnd, [Poe2OverlayWin32]::SW_SHOWNA) | Out-Null
         $script:lastStyleKey = ''
         $script:lastRgnKey = ''
@@ -1693,25 +1878,39 @@ $script:miHeader.Enabled = $false
 $menu.Items.Add($script:miHeader) | Out-Null
 $menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator)) | Out-Null
 
-$script:miAuto = New-Object System.Windows.Forms.ToolStripMenuItem('자동 호버 모드 (기본)')
+$script:miAuto = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miAuto'))
 $script:miAuto.Add_Click({ Set-BehaviorMode 'auto' $false })
 $menu.Items.Add($script:miAuto) | Out-Null
 
-$script:miLocked = New-Object System.Windows.Forms.ToolStripMenuItem('완전 고정 투과 — 호버 잠금 (Ctrl+Alt+T)')
+$script:miLocked = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miLocked'))
 $script:miLocked.Add_Click({ Set-BehaviorMode 'locked' $false })
 $menu.Items.Add($script:miLocked) | Out-Null
 
-$script:miChroma = New-Object System.Windows.Forms.ToolStripMenuItem('빈 배경 완전 투명 (크로마키)')
-$script:miChroma.Add_Click({
-    $script:chromaEnabled = -not $script:chromaEnabled
-    $script:lastStyleKey = ''
+
+$script:miAltTab = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miAltTab'))
+$script:miAltTab.Add_Click({
+    $script:altTabHideEnabled = -not $script:altTabHideEnabled
+    $script:altTabAwaySince = 0
+    $script:altTabManualPeek = $false
+    if ((-not $script:altTabHideEnabled) -and $script:autoHiddenByAltTab) {
+        $script:autoHiddenByAltTab = $false
+        $script:pendingShowNA = $true
+        $script:lastStyleKey = ''
+        $script:lastRgnKey = ''
+        $script:lastDwmKey = ''
+        if ($script:targetHwnd -ne [IntPtr]::Zero -and [Poe2OverlayWin32]::IsWindow($script:targetHwnd) -and (-not $script:isHidden)) {
+            [Poe2OverlayWin32]::ShowWindow($script:targetHwnd, [Poe2OverlayWin32]::SW_SHOWNA) | Out-Null
+            $script:pendingShowNA = $false
+        }
+    }
+    Save-SyncConfig
     Update-TrayText
 })
-$menu.Items.Add($script:miChroma) | Out-Null
+$menu.Items.Add($script:miAltTab) | Out-Null
 
 $menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator)) | Out-Null
 
-$script:miAutoSync = New-Object System.Windows.Forms.ToolStripMenuItem('자동 구역 연동 (로그 1순위 · OCR 2순위)')
+$script:miAutoSync = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miAutoSync'))
 $script:miAutoSync.Add_Click({
     $script:autoSyncEnabled = -not $script:autoSyncEnabled
     $script:trayCmdSeq++
@@ -1721,7 +1920,7 @@ $script:miAutoSync.Add_Click({
 })
 $menu.Items.Add($script:miAutoSync) | Out-Null
 
-$script:miModeA = New-Object System.Windows.Forms.ToolStripMenuItem('완료 방식 A — 다음 구역 자동 완료 (기본)')
+$script:miModeA = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miModeA'))
 $script:miModeA.Add_Click({
     $script:completeMode = 'A'
     $script:trayCmdSeq++
@@ -1731,7 +1930,7 @@ $script:miModeA.Add_Click({
 })
 $menu.Items.Add($script:miModeA) | Out-Null
 
-$script:miModeB = New-Object System.Windows.Forms.ToolStripMenuItem('완료 방식 B — 수동 체크 + 경유 보정')
+$script:miModeB = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miModeB'))
 $script:miModeB.Add_Click({
     $script:completeMode = 'B'
     $script:trayCmdSeq++
@@ -1753,6 +1952,10 @@ $script:miResetPos = New-Object System.Windows.Forms.ToolStripMenuItem((S 'miRes
 $script:miResetPos.Add_Click({
     if ($script:targetHwnd -ne [IntPtr]::Zero -and [Poe2OverlayWin32]::IsWindow($script:targetHwnd)) {
         $script:isHidden = $false
+        $script:autoHiddenByAltTab = $false
+        $script:altTabManualPeek = $false
+        $script:altTabAwaySince = 0
+        $script:pendingShowNA = $false
         [Poe2OverlayWin32]::ForceShowAndPosition($script:targetHwnd, $defaultPhysX, $defaultPhysY, $defaultPhysW, $defaultPhysH)
         Save-WindowBounds $defaultPhysX $defaultPhysY $defaultPhysW $defaultPhysH
         $script:savedBoundsKey = "$defaultPhysX,$defaultPhysY,$defaultPhysW,$defaultPhysH"
@@ -1826,6 +2029,8 @@ function Parse-TitleMeta([string]$title) {
     if ($title -match '\[M:([A-Z])\]') { $script:metaM = $Matches[1] }
     if ($title -match '\[BU:(\d)\]') { $script:metaBU = [int]$Matches[1] }
     if ($title -match '\[LK:(\d)\]') { $script:metaLK = [int]$Matches[1] }
+    if ($title -match '\[CH:(\d+)\]') { $script:metaCH = [int]$Matches[1] } else { $script:metaCH = 0 }
+    if ($title -match '\[MR:(\d+),(\d+)\]') { $script:metaMT = [int]$Matches[1]; $script:metaMB = [int]$Matches[2] } else { $script:metaMT = 0; $script:metaMB = 0 }
     if ($title -match '\[FIT:(\d+),(\d+),(\d+)\]') {
         $script:pendingFitW = [int]$Matches[1]
         $script:pendingFitCH = [int]$Matches[2]
@@ -1873,7 +2078,7 @@ function Parse-TitleMeta([string]$title) {
 }
 
 # =============================================================================
-# 35ms 메인 루프: 첫 실행 즉시 표시 -> B방식 호버 -> 무배경 클리핑 & 크로마키
+# 35ms 메인 루프: 첫 실행 즉시 표시 -> 동기화 팝업 차단 -> 알트탭 자동 숨김 -> B방식 호버 & 클리핑
 # =============================================================================
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 35
@@ -1886,13 +2091,18 @@ $timer.Add_Tick({
         return
     }
 
+    # POE2_FIX_NO_HIJACK: Never re-search or hijack normal browser windows after overlay closes
     $hwnd = $script:targetHwnd
     if ($hwnd -eq [IntPtr]::Zero -or -not [Poe2OverlayWin32]::IsWindow($hwnd)) {
+        if ($script:everFound) {
+            [System.Windows.Forms.Application]::ExitThread()
+            return
+        }
         if ($script:syncPort -gt 0) {
             $hwnd = [Poe2OverlayWin32]::FindOverlayWindow("[PT:$($script:syncPort)]")
         }
-        if ($hwnd -eq [IntPtr]::Zero -and (((Get-Date) - $script:startTime).TotalSeconds -gt 2.5 -or $script:syncPort -eq 0)) {
-            $hwnd = [Poe2OverlayWin32]::FindOverlayWindow('PoE2')
+        if ($hwnd -eq [IntPtr]::Zero -and $script:syncPort -eq 0) {
+            $hwnd = [Poe2OverlayWin32]::FindOverlayWindow('[OP:')
         }
     }
 
@@ -1927,6 +2137,7 @@ $timer.Add_Tick({
         $script:uiRevealed = $true
         $script:introGraceUntil = $nowTick + 2200
         $script:startupFixUntil = $nowTick + 1000
+        $script:syncGuardUntil  = $nowTick + 15000
         # 실행 직후 최소화/숨김/화면밖 상태를 강제 복원하여 주 모니터 우측에 즉시 표시
         [Poe2OverlayWin32]::ForceShowAndPosition($hwnd, $physX, $physY, $physW, $physH)
         $syncTip = if ($script:logActive) {
@@ -1942,12 +2153,19 @@ $timer.Add_Tick({
         )
     } elseif ($nowTick -lt $script:startupFixUntil) {
         # Chromium이 로드 직후 자체 저장 위치/최소화 상태를 덮어쓰려 하면 1초 내 재교정
-        if ([Poe2OverlayWin32]::IsIconic($hwnd) -or (-not [Poe2OverlayWin32]::IsWindowVisible($hwnd))) {
+        if ([Poe2OverlayWin32]::IsIconic($hwnd) -or ((-not $script:autoHiddenByAltTab) -and (-not [Poe2OverlayWin32]::IsWindowVisible($hwnd)))) {
             [Poe2OverlayWin32]::ForceShowAndPosition($hwnd, $physX, $physY, $physW, $physH)
         }
     }
 
-    if ([Poe2OverlayWin32]::IsIconic($hwnd) -or (-not [Poe2OverlayWin32]::IsWindowVisible($hwnd))) { return }
+    # 실행 초기 15초간 동일 격리 프로세스에서 뜨는 동기화·로그인 팝업 자동 정리
+    if ($nowTick -lt $script:syncGuardUntil -and ($nowTick - $script:lastPopupChk) -ge 250) {
+        $script:lastPopupChk = $nowTick
+        [Poe2OverlayWin32]::DismissBrowserSyncPopups($hwnd)
+    }
+
+    if ([Poe2OverlayWin32]::IsIconic($hwnd)) { return }
+    if ((-not $script:autoHiddenByAltTab) -and (-not $script:pendingShowNA) -and (-not [Poe2OverlayWin32]::IsWindowVisible($hwnd))) { return }
 
     if ($script:dialogOpen) { return }
 
@@ -1969,7 +2187,7 @@ $timer.Add_Tick({
         return
     }
 
-    # 하이브리드 자동 구역 연동: 1순위 로그(350ms) / 2순위 우측 상단 OCR(2000ms)
+    # 하이브리드 자동 구역 연동: 1순위 로그(350ms · 알트탭 중에도 유지) / 2순위 우측 상단 OCR(2000ms · PoE2 활성 시만)
     if ($script:autoSyncEnabled) {
         if ($script:logActive) {
             if (($nowTick - $script:lastLogPollTick) -ge 350) {
@@ -1986,11 +2204,89 @@ $timer.Add_Tick({
                     Update-TrayText
                 }
             }
-            if ((-not $script:logActive) -and ($nowTick - $script:lastOcrPollTick) -ge 2000) {
+            if ((-not $script:logActive) -and (-not $script:autoHiddenByAltTab) -and ($nowTick - $script:lastOcrPollTick) -ge 2000) {
                 $script:lastOcrPollTick = $nowTick
                 Poll-TopRightOcr $hwnd
             }
         }
+    }
+
+    # =========================================================================
+    # 알트탭 자동 숨김 / 무포커스 복원 (PoE2가 실행 중일 때만 동작 · 캐시 최적화)
+    # =========================================================================
+    if ($script:altTabHideEnabled) {
+        $fgHwnd = [Poe2OverlayWin32]::GetForegroundWindow()
+        $isGameFg = [Poe2OverlayWin32]::IsPoE2Window($fgHwnd)
+        if ($isGameFg) {
+            $script:cachedGameHwnd = $fgHwnd
+        } elseif ($script:cachedGameHwnd -ne [IntPtr]::Zero -and (-not [Poe2OverlayWin32]::IsWindow($script:cachedGameHwnd))) {
+            $script:cachedGameHwnd = [IntPtr]::Zero
+        }
+        if ($script:cachedGameHwnd -eq [IntPtr]::Zero -and ($nowTick - $script:lastGameScanTick) -ge 500) {
+            $script:lastGameScanTick = $nowTick
+            $script:cachedGameHwnd = [Poe2OverlayWin32]::FindGameWindow($true)
+        }
+        $gameRunning = ($script:cachedGameHwnd -ne [IntPtr]::Zero)
+
+        if (-not $gameRunning) {
+            # PoE2 미실행(실행 전 준비 또는 게임 종료) 시 오버레이 유지·복원
+            $script:altTabAwaySince = 0
+            $script:altTabManualPeek = $false
+            if ($script:autoHiddenByAltTab) {
+                $script:autoHiddenByAltTab = $false
+                $script:lastStyleKey = ''
+                $script:lastRgnKey = ''
+                $script:lastDwmKey = ''
+                $script:pendingShowNA = $true
+            }
+        } else {
+            $isSelfFg = [Poe2OverlayWin32]::IsSameProcess($fgHwnd, $hwnd) -or ([Poe2OverlayWin32]::GetProcessId($fgHwnd) -eq $script:selfPid)
+            $inLaunchGrace = ($nowTick -lt $script:introGraceUntil)
+            $skipAltTabHide = ($script:metaM -eq 'F') -or $script:dialogOpen -or $menu.Visible -or $script:altTabManualPeek -or $inLaunchGrace
+
+            if ($isGameFg) {
+                $script:altTabAwaySince = 0
+                $script:altTabManualPeek = $false
+                if ($script:autoHiddenByAltTab) {
+                    $script:autoHiddenByAltTab = $false
+                    $script:uiRevealed = $false
+                    $script:hoverStartTick = 0
+                    $script:leaveStartTick = 0
+                    $script:lastStyleKey = ''
+                    $script:lastRgnKey = ''
+                    $script:lastDwmKey = ''
+                    # DWM·클리핑·스타일을 먼저 적용한 뒤 SW_SHOWNA로 표시해 1프레임 깜빡임 제거
+                    $script:pendingShowNA = $true
+                }
+            } elseif ($isSelfFg -or $skipAltTabHide) {
+                $script:altTabAwaySince = 0
+            } else {
+                if (-not $script:autoHiddenByAltTab) {
+                    if ($script:altTabAwaySince -eq 0) {
+                        $script:altTabAwaySince = $nowTick
+                    } elseif (($nowTick - $script:altTabAwaySince) -ge $ALTTAB_DEBOUNCE_MS) {
+                        $script:autoHiddenByAltTab = $true
+                        $script:altTabAwaySince = 0
+                        $script:pendingShowNA = $false
+                        $script:hoverStartTick = 0
+                        $script:leaveStartTick = 0
+                        $script:wasInteracting = $false
+                        [Poe2OverlayWin32]::ShowWindow($hwnd, [Poe2OverlayWin32]::SW_HIDE) | Out-Null
+                        return
+                    }
+                } else {
+                    return
+                }
+            }
+        }
+    } elseif ($script:autoHiddenByAltTab) {
+        $script:autoHiddenByAltTab = $false
+        $script:altTabManualPeek = $false
+        $script:altTabAwaySince = 0
+        $script:lastStyleKey = ''
+        $script:lastRgnKey = ''
+        $script:lastDwmKey = ''
+        $script:pendingShowNA = $true
     }
 
     # 1) 전체 보기 모드(M:F): 일반 창 복원
@@ -1998,6 +2294,7 @@ $timer.Add_Tick({
         Apply-DwmCached $hwnd $false
         Apply-ClipCached $hwnd $false 0 0 0 0
         Apply-StyleCached $hwnd 100 $false $false $false
+        Flush-PendingShow $hwnd $false
         return
     }
 
@@ -2006,56 +2303,86 @@ $timer.Add_Tick({
         Apply-DwmCached $hwnd $false
         Apply-ClipCached $hwnd $false 0 0 0 0
         Apply-StyleCached $hwnd $script:currentOpacity $false $true $false
+        Flush-PendingShow $hwnd $true
         return
     }
 
     # 3) 일반 오버레이 모드(M:A): 물리 픽셀 좌표 계산 (좌/우 클래식 테두리 완전 제외)
     $winRect = New-Object Win32Rect
-    if (-not [Poe2OverlayWin32]::GetWindowRect($hwnd, [ref]$winRect)) { return }
+    if (-not [Poe2OverlayWin32]::GetWindowRect($hwnd, [ref]$winRect)) {
+        Flush-PendingShow $hwnd $true
+        return
+    }
     $winW = $winRect.Right - $winRect.Left
     $winH = $winRect.Bottom - $winRect.Top
-    if ($winW -lt 80 -or $winH -lt 80) { return }
+    if ($winW -lt 80 -or $winH -lt 80) {
+        Flush-PendingShow $hwnd $true
+        return
+    }
 
     $winDpiScale = [Poe2OverlayWin32]::GetWindowDpiScale($hwnd, $dpiScale)
     $extRect = [Poe2OverlayWin32]::GetVisibleBounds($hwnd, $winRect)
     $cliRect = [Poe2OverlayWin32]::GetClientScreenRect($hwnd, $extRect)
 
     # 배율 연동 너비 조절 및 1클릭 높이 자동 맞춤([FIT:wCss,clientHCss,nonce]) 처리
-    if ($script:pendingFitNonce -gt $script:lastFitNonce -and $script:pendingFitCH -ge 240) {
-        $script:lastFitNonce = $script:pendingFitNonce
-        $curScr = [System.Windows.Forms.Screen]::FromHandle($hwnd).WorkingArea
-
-        # 실제 Win32 비클라이언트 세로 프레임(제목표시줄 + 하단 테두리) 물리 픽셀 계산
-        $cliH = $cliRect.Bottom - $cliRect.Top
-        $ncH = if ($cliH -gt 60 -and $winH -gt $cliH) { $winH - $cliH } else { [int][Math]::Round(40 * $winDpiScale) }
-
-        $targetW = $winW
-        if ($script:pendingFitW -gt 0) {
-            $minW = [int][Math]::Round(300 * $winDpiScale)
-            $maxW = [int][Math]::Round(560 * $winDpiScale)
-            $targetW = [Math]::Max($minW, [Math]::Min($maxW, [int][Math]::Round($script:pendingFitW * $winDpiScale)))
-        }
-
-        $minH = [int][Math]::Round(320 * $winDpiScale)
-        $maxH = [Math]::Max($minH, $curScr.Height - [int][Math]::Round(24 * $winDpiScale))
-        $desiredH = [int][Math]::Round($script:pendingFitCH * $winDpiScale) + $ncH
-        $targetH = [Math]::Max($minH, [Math]::Min($maxH, $desiredH))
-
-        $centerX = $winRect.Left + [int]($winW / 2)
-        if ($centerX -gt ($curScr.Left + [int]($curScr.Width / 2))) {
-            $newX = $winRect.Right - $targetW
+    # POE2_STEP2_HELPER_AUTOFIT / POE2_STEP2_5_NO_CLIP_FIT: Exact viewport overhead + zero-clip auto height
+    if ((-not $script:pendingShowNA) -and (-not [Poe2OverlayWin32]::IsLeftButtonDown())) {
+        $maxOverhead = [int][Math]::Round(140 * $winDpiScale)
+        $overheadH = if ($script:metaIH -gt 40 -and $winH -gt $script:metaIH -and ($winH - $script:metaIH) -le $maxOverhead) {
+            $winH - $script:metaIH
         } else {
-            $newX = $winRect.Left
+            [int][Math]::Round(42 * $winDpiScale)
         }
-        $newY = $winRect.Top
-        $newX = [Math]::Max($curScr.Left, [Math]::Min($curScr.Right - $targetW, $newX))
-        $newY = [Math]::Max($curScr.Top, [Math]::Min($curScr.Bottom - $targetH, $newY))
 
-        [Poe2OverlayWin32]::SetWindowPos($hwnd, [Poe2OverlayWin32]::HWND_TOPMOST, $newX, $newY, $targetW, $targetH, [Poe2OverlayWin32]::SWP_NOACTIVATE -bor [Poe2OverlayWin32]::SWP_FRAMECHANGED) | Out-Null
-        Save-WindowBounds $newX $newY $targetW $targetH
-        $script:savedBoundsKey = "$newX,$newY,$targetW,$targetH"
-        $script:lastRgnKey = ''
-        return
+        $hasExplicitFit = ($script:pendingFitNonce -gt $script:lastFitNonce -and $script:pendingFitCH -ge 200)
+        $needFloorExpand = $false
+        if ((-not $hasExplicitFit) -and $script:metaCH -ge 200 -and (-not [Poe2OverlayWin32]::IsZoomed($hwnd))) {
+            $curScrChk = [System.Windows.Forms.Screen]::FromHandle($hwnd).WorkingArea
+            $minHChk = [int][Math]::Round(240 * $winDpiScale)
+            $maxHChk = [Math]::Max($minHChk, $curScrChk.Height - [int][Math]::Round(16 * $winDpiScale))
+            $floorNeedH = [Math]::Max($minHChk, [Math]::Min($maxHChk, [int][Math]::Ceiling($script:metaCH * $winDpiScale) + $overheadH))
+            if ($winH -lt ($floorNeedH - 2)) {
+                $needFloorExpand = $true
+            }
+        }
+
+        if ($hasExplicitFit -or $needFloorExpand) {
+            $curScr = [System.Windows.Forms.Screen]::FromHandle($hwnd).WorkingArea
+            $targetW = $winW
+            $reqClientCss = $script:metaCH
+
+            if ($hasExplicitFit) {
+                $script:lastFitNonce = $script:pendingFitNonce
+                $reqClientCss = [Math]::Max($script:pendingFitCH, $script:metaCH)
+                if ($script:pendingFitW -gt 0) {
+                    $minW = [int][Math]::Round(300 * $winDpiScale)
+                    $maxW = [int][Math]::Round(640 * $winDpiScale)
+                    $targetW = [Math]::Max($minW, [Math]::Min($maxW, [int][Math]::Round($script:pendingFitW * $winDpiScale)))
+                }
+            }
+
+            $minH = [int][Math]::Round(240 * $winDpiScale)
+            $maxH = [Math]::Max($minH, $curScr.Height - [int][Math]::Round(16 * $winDpiScale))
+            $desiredH = [int][Math]::Ceiling($reqClientCss * $winDpiScale) + $overheadH
+            $targetH = [Math]::Max($minH, [Math]::Min($maxH, $desiredH))
+
+            $centerX = $winRect.Left + [int]($winW / 2)
+            if ($centerX -gt ($curScr.Left + [int]($curScr.Width / 2))) {
+                $newX = $winRect.Right - $targetW
+            } else {
+                $newX = $winRect.Left
+            }
+            $newY = $winRect.Top
+            $newX = [Math]::Max($curScr.Left, [Math]::Min($curScr.Right - $targetW, $newX))
+            $newY = [Math]::Max($curScr.Top, [Math]::Min($curScr.Bottom - $targetH, $newY))
+
+            if ([Math]::Abs($winW - $targetW) -gt 2 -or [Math]::Abs($winH - $targetH) -gt 2 -or $newX -ne $winRect.Left -or $newY -ne $winRect.Top) {
+                [Poe2OverlayWin32]::SetWindowPos($hwnd, [Poe2OverlayWin32]::HWND_TOPMOST, $newX, $newY, $targetW, $targetH, [Poe2OverlayWin32]::SWP_NOACTIVATE -bor [Poe2OverlayWin32]::SWP_FRAMECHANGED) | Out-Null
+                $script:lastRgnKey = ''
+                Flush-PendingShow $hwnd $true
+                return
+            }
+        }
     }
 
     $cliLeftRel   = [Math]::Max(0, $cliRect.Left - $winRect.Left)
@@ -2143,6 +2470,13 @@ $timer.Add_Tick({
     $inGrabRect       = ($cx -ge $grabL -and $cx -le $grabR -and $cy -ge $grabT -and $cy -le $grabB)
     $inTopUI          = ($cx -ge $grabL -and $cx -le $grabR -and $cy -ge $grabT -and $cy -lt $bodyScrT)
     $inBotUI          = ($cx -ge $grabL -and $cx -le $grabR -and $cy -gt $bodyScrB -and $cy -le $grabB)
+    # POE2_MEMO_DRAG_HELPER: Allow text drag/copy on saved memo box when overlay is hovered
+    $inMemoRect = $false
+    if ($script:metaMB -gt ($script:metaMT + 6)) {
+        $memoScrT = $winRect.Top + $vpTopRel + $script:metaMT
+        $memoScrB = $winRect.Top + $vpTopRel + $script:metaMB
+        $inMemoRect = ($cx -ge $bodyScrL -and $cx -le $bodyScrR -and $cy -ge $memoScrT -and $cy -le $memoScrB)
+    }
     $inResizeBorder   = $inGrabRect -and (
         $cx -lt ($bodyScrL + 4) -or
         $cx -gt ($bodyScrR - 4) -or
@@ -2185,19 +2519,10 @@ $timer.Add_Tick({
             Apply-ClipCached $hwnd $false 0 0 0 0
         }
         Apply-StyleCached $hwnd $script:currentOpacity $true $true $useCK
+        Flush-PendingShow $hwnd $true
         return
     }
 
-    # 항상 표시 모드
-    if ($script:behaviorMode -eq 'always') {
-        $script:uiRevealed = $true
-        Apply-DwmCached $hwnd $false
-        Apply-ClipCached $hwnd $false 0 0 0 0
-        $wantClick = $isLockedUI -or $inTopUI -or $inBotUI -or $inResizeBorder -or ($script:wasInteracting -and $leftDown)
-        $script:wasInteracting = ($wantClick -and $leftDown)
-        Apply-StyleCached $hwnd $script:currentOpacity (-not $wantClick) $true $useCK
-        return
-    }
 
     # 자동 호버 모드 (B방식: 본문조작 시 크롭 영구 해제 / 평소 0.35초 호버 표시 · 0.3초 이탈 숨김)
     $inIntroGrace = ($nowTick -lt $script:introGraceUntil)
@@ -2248,7 +2573,7 @@ $timer.Add_Tick({
     if ($script:uiRevealed -or (-not $canClip)) {
         Apply-DwmCached $hwnd $false
         Apply-ClipCached $hwnd $false 0 0 0 0
-        $wantClick = $isLockedUI -or $inTopUI -or $inBotUI -or $inResizeBorder -or ($script:wasInteracting -and $leftDown)
+        $wantClick = $isLockedUI -or $inTopUI -or $inBotUI -or $inResizeBorder -or $inMemoRect -or ($script:wasInteracting -and $leftDown)
         $script:wasInteracting = ($wantClick -and $leftDown)
         Apply-StyleCached $hwnd $script:currentOpacity (-not $wantClick) $true $useCK
     } else {
@@ -2256,6 +2581,7 @@ $timer.Add_Tick({
         Apply-ClipCached $hwnd $true $visLeft $clipTopRel $visRight $effectiveBotRel
         Apply-StyleCached $hwnd $script:currentOpacity $true $true $useCK
     }
+    Flush-PendingShow $hwnd $true
 })
 $timer.Start()
 
@@ -2266,6 +2592,9 @@ try {
     $timer.Dispose()
     if ($script:tcpListener) { try { $script:tcpListener.Stop() } catch {} }
     if ($script:targetHwnd -ne [IntPtr]::Zero -and [Poe2OverlayWin32]::IsWindow($script:targetHwnd)) {
+        if ($script:autoHiddenByAltTab -or $script:isHidden -or $script:pendingShowNA) {
+            [Poe2OverlayWin32]::ShowWindow($script:targetHwnd, [Poe2OverlayWin32]::SW_SHOW) | Out-Null
+        }
         [Poe2OverlayWin32]::SetDwmFrameDisabled($script:targetHwnd, $false)
         [Poe2OverlayWin32]::ClearClip($script:targetHwnd)
         [Poe2OverlayWin32]::ApplyWindowStyle($script:targetHwnd, 100, $false, $false, $false)

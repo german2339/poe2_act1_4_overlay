@@ -1,12 +1,13 @@
-﻿================================================================================
-  PoE2 Act 1–4 Layout · Hint · Reward Guide & Translucent Overlay (v8.8 · EN)
+================================================================================
+  PoE2 Act 1–4 Layout · Hint · Reward Guide & Translucent Overlay (v8.9.2 · EN)
+  Created by German Suplex YouTube (https://www.youtube.com/@german2339)
 ================================================================================
 
 1. GitHub-Standard Package Files (Clear KR / EN Separation)
-   - index.html         : Unified Act 1–4 Guide (Built-in EN/KR 1-click toggle · Web/Mobile/Overlay)
+   - index.html         : Unified Act 1–4 Guide (Confidence · Special Tiles · Seed A/B · 2x Icons · +20% Labels)
    - run_overlay_en.bat : [English] One-click Windows no-install overlay launcher
    - run_overlay_kr.bat : [Korean]  One-click Windows no-install overlay launcher
-   - overlay_helper.ps1 : Background-free crop, click-through & hybrid Log/OCR auto-sync engine
+   - overlay_helper.ps1 : Background-free crop, auto vertical fit, Alt-Tab hide & Log/OCR engine
    - README.md          : GitHub repository main page (Bilingual KR / EN)
    - README_EN.txt      : English User Guide (this file)
    - README_KR.txt      : Korean User Guide
@@ -35,41 +36,40 @@
         source code of overlay_helper.ps1 in Notepad at any time.
    4) In PoE2, go to Options -> Graphics -> Display Mode and select [Windowed Fullscreen].
 
-4. Hybrid Auto-Zone Sync & Completion Mode A/B Switch (v8.8)
-   - Supports both English (Steam/GGG/Epic) and Korean (Kakao/Steam) clients across all 74 zones!
-   - Hover over the overlay for 0.35s to reveal top controls. Directly below the opacity slider,
-     you will see [● Log · Zone] (Auto-Sync) and [Mode A: Auto / Mode B: Manual].
-   - Click [KR / EN] on the top bar anytime to switch the guide, minimaps, and tray menu live.
-   - Priority 1 — Game Log Detection (No Admin Rights Required · Read-Only):
-     • Parses PoE2 engine zone transitions ([SCENE] Set Source / [LOADING SCREEN] / You have entered)
-       in real time and switches the active guide zone immediately.
-     • Custom Install Folder: If auto-detection misses your folder, a quick [Path] button appears
-       directly on the bar, or use [Pass-Thru] -> [Edit Mode] -> [Path] (or right-click tray icon).
-   - Priority 2 — Top-Right Screen OCR Fallback (Dual EN/KR WinRT OCR):
-     • When no log file is attached, built-in Windows 10/11 OCR reads the top-right zone name
-       on screen and updates the overlay automatically.
-   - Multi-Visit Zone Resolution (1st / 2nd Visit):
-     • Zones visited multiple times (The Grelwood, Cemetery of the Eternals, Jungle Ruins) resolve
-       automatically to the lowest-numbered uncompleted step.
-   - Completion Mode A / B Switch (Click [Mode A / Mode B] or Right-Click Tray Icon):
-     • Mode A (Default): Automatically checks off the previous zone when advancing forward to
-       the next zone (ignores town returns and backtracking).
-     • Mode B (Manual): Keeps completion checkboxes manual while still auto-switching zones and
-       using intermediate zone visit history to resolve 1st vs. 2nd visits.
+4. Key v8.9.2 Highlights
+   - Pattern Confidence Badges & 22-Zone Practical Hints:
+     • Displays [Certain / High / Medium / Random] badges across all 74 zones, paired with
+       PoE2DB-verified pathfinding cues and speedrun CP-respawn tips (EN & KR).
+   - 10 Special-Tile & Wall-Hug Diagrams + 6-Zone [Seed A / B] Toggle:
+     • Wheel, Ribbed, Head, Wing, Crown, and G-tile silhouettes + neon Wall-Hug guide lines.
+     • 1-click [Seed A / B] layout switcher for Clearfell, Manor Ramparts, Ogham Manor,
+       Vastiri Outskirts, Buried Shrines, and Deshar.
+   - 5-Color Distinction · 2x Icons · +20% Anti-Occlusion Minimap Labels:
+     • Cyan (Hints), Crimson Red (Boss), Pure Gold (Permanent), Neon Lime (Season Fixed),
+       Lavender Purple (Fixed), plus 2x tactical icons and translucent +20% labels.
+   - Max-Size Minimap & Zero-Clip Auto Vertical Height (Notes Preserved):
+     • Minimap stays at 100% width; window height auto-adjusts on zone change, resize, seed
+       switch, or note edits and prevents clipping even if manually shrunk.
+   - Alt-Tab Auto-Hide & Sync Popup Suppression:
+     • Auto-hides 0.25s after switching away from PoE2; restores focus-free on return.
+     • Suppresses Edge/Chrome sync prompts while preserving localStorage progress & notes.
 
-5. Controls & Global Hotkeys
-   - Default State (Pass-Thru · Cursor Away):
-     Title bar, buttons, and empty background are hidden; only cards & minimap remain translucent
-     and click-through.
-   - Mouse Hover (0.35s): Reveals top/bottom controls (auto-hides 0.3s after cursor leaves).
-   - [Pass-Thru] -> [Edit Mode]:
-     Scale (80–130%), Fit Height, Log Path, 4-edge resize drag, Notes, and Map Zoom.
+5. Hybrid Auto-Zone Sync & Completion Mode A/B Switch
+   - Supports both English (Steam/GGG/Epic) and Korean (Kakao/Steam) clients across all 74 zones!
+   - Hover over the overlay for 0.35s to reveal top controls, [● Log · Zone], and [Mode A / B].
+   - Click [KR / EN] on the top bar anytime to switch the guide, minimaps, and tray menu live.
+   - Priority 1 — Game Log Detection (Read-Only, no admin rights required)
+   - Priority 2 — Top-Right Screen OCR Fallback (Dual EN/KR Windows built-in OCR)
+
+6. Controls & Global Hotkeys
+   - Default State (Pass-Thru): Cards & minimap remain translucent and click-through.
+   - Mouse Hover (0.35s): Reveals controls (auto-hides 0.3s after cursor leaves).
+   - [Pass-Thru] -> [Edit Mode]: Scale (80–130%), horizontal resize (auto vertical fit), Seed A/B, Notes, Zoom.
    - Ctrl + Alt + Up / Down : Adjust opacity +10% / -10% (25% – 100%)
    - Ctrl + Alt + T         : Toggle Auto-Hover <-> Full Locked Click-Through (Hover Lock)
-   - Ctrl + Alt + H         : Hide / Show overlay
-   - Right-click Tray Icon  : Mode switch, Sync/Completion Mode A/B, Log path, Reset position, Exit
+   - Ctrl + Alt + H         : Hide / Show overlay (also peeks while Alt-Tab hidden)
+   - Right-click Tray Icon  : Hover/Lock, Alt-Tab hide, Sync/Mode A·B, Log path, Reset, Exit
 
-6. Console · Dual Monitor · Mobile / Tablet Standalone Usage
+7. Console · Dual Monitor · Mobile / Tablet Standalone Usage
    - Open [index.html] directly in any browser (Chrome, Edge, Safari) for 100% offline use.
-   - Add ?lang=en to the GitHub Pages URL or click [EN] in the top-right header for English mode.
-   - Click [Save HTML] at the top right to export a standalone backup with your progress and notes.
+   - Completion checkboxes, zone notes, and Seed A/B preferences are saved in localStorage.
