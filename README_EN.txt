@@ -1,5 +1,5 @@
 ================================================================================
-  PoE2 Act 1–4 Layout · Hint · Reward Guide & Translucent Overlay (v8.9.2 · EN)
+  PoE2 Act 1–4 Layout · Hint · Reward Guide & Translucent Overlay (v8.9.3 · EN)
   Created by German Suplex YouTube (https://www.youtube.com/@german2339)
 ================================================================================
 
@@ -36,7 +36,12 @@
         source code of overlay_helper.ps1 in Notepad at any time.
    4) In PoE2, go to Options -> Graphics -> Display Mode and select [Windowed Fullscreen].
 
-4. Key v8.9.2 Highlights
+4. Key v8.9.3 Highlights
+   - Windows Defender False-Positive Mitigation (New in v8.9.3):
+     • Removed conhost --headless, Base64 decoding, and runtime BOM file rewrites from batch
+       launchers in favor of standard -File execution (overlay_helper.ps1 pre-saved as UTF-8 BOM).
+     • Replaced Win32 GetAsyncKeyState with standard .NET Control.MouseButtons and removed
+       sensitive Chromium security-disabling flags to reduce antivirus false positives.
    - Pattern Confidence Badges & 22-Zone Practical Hints:
      • Displays [Certain / High / Medium / Random] badges across all 74 zones, paired with
        PoE2DB-verified pathfinding cues and speedrun CP-respawn tips (EN & KR).

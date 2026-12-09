@@ -1,4 +1,4 @@
-﻿# PoE2 액트 1~4 무배경 반투명 자동 호버 오버레이 런처 (v8.9 · 무설치)
+﻿# PoE2 액트 1~4 무배경 반투명 자동 호버 오버레이 런처 (v8.9.3 · 무설치)
 # - 첫 실행 즉시 주 모니터 우측에 자동 표시 (최소화·화면 밖 방지)
 # - --disable-gpu + DWM 프레임 비활성화 + SetWindowRgn + 크로마키(#010203) 결합으로
 #   제목줄/버튼 숨김 시 남던 어두운 배경판과 빈 하단 여백을 완전히 제거
@@ -25,7 +25,7 @@ $script:lastTitleLG = ''
 
 $script:UI_STRINGS = @{
     kr = @{
-        appTitle        = 'PoE2 액트 1~4 오버레이 (v8.9)'
+        appTitle        = 'PoE2 액트 1~4 오버레이 (v8.9.3)'
         alreadyRunning  = "PoE2 오버레이가 이미 실행 중입니다.`r`n작업 표시줄 우측 하단 트레이 아이콘을 확인해 주세요."
         missingHtml     = "같은 폴더에 index.html (또는 가이드 HTML) 파일이 없습니다.`r`nZIP 파일의 압축을 모두 푼 뒤 실행해 주세요."
         missingBrowser  = 'Microsoft Edge 또는 Chrome 브라우저를 찾을 수 없습니다.'
@@ -37,7 +37,7 @@ $script:UI_STRINGS = @{
         syncOff         = '연동OFF'
         syncLog         = '로그'
         trayPrefix      = 'PoE2 오버레이'
-        miHeader        = 'PoE2 액트 1~4 무배경 오버레이 (v8.9)'
+        miHeader        = 'PoE2 액트 1~4 무배경 오버레이 (v8.9.3)'
         miAuto          = '자동 호버 모드 (기본)'
         miLocked        = '완전 고정 투과 — 호버 잠금 (Ctrl+Alt+T)'
         miAltTab        = '게임 알트탭 시 자동 숨김 (기본)'
@@ -52,7 +52,7 @@ $script:UI_STRINGS = @{
         tipAutoBody     = '0.35초 머무르면 제목·버튼 표시 / 본문은 항시 클릭 투과'
         tipLockTitle    = '완전 고정 투과 모드'
         tipLockBody     = '호버해도 버튼이 열리지 않습니다. 해제: Ctrl+Alt+T'
-        tipRunTitle     = 'PoE2 무배경 오버레이 실행됨 (v8.9)'
+        tipRunTitle     = 'PoE2 무배경 오버레이 실행됨 (v8.9.3)'
         tipRunLog       = '자동 연동 활성: {0} (완료 방식 {1})'
         tipRunOcr       = '로그 미감지 — 2순위 OCR 대기 (트레이 또는 [경로]에서 직접 설정)'
         dlgTitle        = 'PoE2 게임 로그 경로 설정 (KakaoClient / Client.txt)'
@@ -77,7 +77,7 @@ $script:UI_STRINGS = @{
         dlgInvalid      = '유효한 KakaoClient.txt 또는 Client.txt 파일을 찾을 수 없습니다.'
     }
     en = @{
-        appTitle        = 'PoE2 Act 1-4 Overlay (v8.9)'
+        appTitle        = 'PoE2 Act 1-4 Overlay (v8.9.3)'
         alreadyRunning  = "PoE2 Overlay is already running.`r`nCheck the system tray icon in the bottom-right taskbar."
         missingHtml     = "index.html (or guide HTML) was not found in this folder.`r`nPlease extract all files from the ZIP archive before running."
         missingBrowser  = 'Microsoft Edge or Google Chrome could not be found.'
@@ -89,7 +89,7 @@ $script:UI_STRINGS = @{
         syncOff         = 'OFF'
         syncLog         = 'Log'
         trayPrefix      = 'PoE2 Overlay'
-        miHeader        = 'PoE2 Act 1-4 Translucent Overlay (v8.9)'
+        miHeader        = 'PoE2 Act 1-4 Translucent Overlay (v8.9.3)'
         miAuto          = 'Auto-Hover Mode (Default)'
         miLocked        = 'Full Click-Through — Hover Lock (Ctrl+Alt+T)'
         miAltTab        = 'Auto-Hide on Game Alt-Tab (Default)'
@@ -104,7 +104,7 @@ $script:UI_STRINGS = @{
         tipAutoBody     = 'Hover 0.35s to show controls / Body remains click-through'
         tipLockTitle    = 'Hover Lock Mode'
         tipLockBody     = 'Hovering will not reveal controls. Press Ctrl+Alt+T to unlock.'
-        tipRunTitle     = 'PoE2 Translucent Overlay Running (v8.9)'
+        tipRunTitle     = 'PoE2 Translucent Overlay Running (v8.9.3)'
         tipRunLog       = 'Auto-Sync Active: {0} (Completion Mode {1})'
         tipRunOcr       = 'Log not found — P2 Screen OCR Standby (set folder via [Path] or tray)'
         dlgTitle        = 'PoE2 Game Log Path Settings (Client.txt / KakaoClient.txt)'
@@ -153,7 +153,7 @@ if (-not $mutexCreated) {
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $htmlPath = ''
-foreach ($candName in @('index.html', 'poe2_act1_4_guide_v8_9.html', 'poe2_act1_4_guide_v8_8.html', 'poe2_act1_4_guide.html')) {
+foreach ($candName in @('index.html', 'poe2_act1_4_guide_v8_9_3.html', 'poe2_act1_4_guide_v8_9.html', 'poe2_act1_4_guide_v8_8.html', 'poe2_act1_4_guide.html')) {
     $candPath = Join-Path $scriptDir $candName
     if (Test-Path -LiteralPath $candPath -PathType Leaf) {
         $htmlPath = $candPath
@@ -266,9 +266,6 @@ public static class Poe2OverlayWin32 {
     public static extern bool GetCursorPos(out Win32Point lpPoint);
 
     [DllImport("user32.dll")]
-    public static extern short GetAsyncKeyState(int vKey);
-
-    [DllImport("user32.dll")]
     public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 
     [DllImport("user32.dll")]
@@ -334,9 +331,6 @@ public static class Poe2OverlayWin32 {
     public const int SW_SHOWNA = 8;
     public const int SW_RESTORE = 9;
 
-    public const int VK_LBUTTON = 0x01;
-    public const int VK_RBUTTON = 0x02;
-
     // 35ms 루프에서 반복적인 프로세스 조회 부하를 방지하기 위한 캐시
     private static IntPtr _cachedFgHwnd = IntPtr.Zero;
     private static uint _cachedFgPid = 0;
@@ -363,11 +357,12 @@ public static class Poe2OverlayWin32 {
     }
 
     public static bool IsMouseButtonDown() {
-        return ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
+        MouseButtons mb = Control.MouseButtons;
+        return ((mb & MouseButtons.Left) != 0) || ((mb & MouseButtons.Right) != 0);
     }
 
     public static bool IsLeftButtonDown() {
-        return (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        return (Control.MouseButtons & MouseButtons.Left) != 0;
     }
 
     public static string ReadTitle(IntPtr hWnd) {
@@ -777,7 +772,7 @@ if (-not $browserExe) {
     exit 1
 }
 
-# v8.9 전용 프로필:
+# v8.9.3 전용 프로필:
 # - Default\Local Storage\leveldb(체크·메모·UI 설정)는 100% 보존
 # - Default\Preferences는 PS 5.1 JSON DateTime 변환 오류 없이 매 실행 깨끗한 동기화 차단 JSON으로 갱신
 # - Local State는 os_crypt 보존을 위해 미존재 시에만 초기 생성
@@ -902,10 +897,7 @@ $browserArgs = @(
     "--disable-signin-promo",
     "--disable-extensions",
     "--disable-default-apps",
-    "--disable-component-update",
     "--disable-search-engine-choice-screen",
-    "--disable-client-side-phishing-detection",
-    "--deny-permission-prompts",
     "--no-first-run",
     "--no-default-browser-check",
     "--noerrdialogs",

@@ -1,4 +1,4 @@
-# PoE2 Act 1–4 Guide & Background-Free Translucent Overlay (v8.9.2)
+# PoE2 Act 1–4 Guide & Background-Free Translucent Overlay (v8.9.3)
 **Path of Exile 2 액트 1~4 레이아웃 · 힌트 · 보상 가이드 & 무배경 반투명 오버레이 (한/영 통합 글로벌판)**
 
 * 📺 **YouTube (저먼스플랙스 / German Suplex):** [구독하기 / Subscribe](https://www.youtube.com/@german2339?sub_confirmation=1)
@@ -38,7 +38,8 @@ PoE2를 오래 플레이하면 `logs` 폴더의 `KakaoClient.txt` / `Client.txt`
    * 파란색 `Windows의 PC 보호` 창이 뜨면 **`[추가 정보] → [실행]`**을 클릭하세요. *(미서명 개인 스크립트 기본 안내이며, `overlay_helper.ps1`을 메모장으로 열어 전체 코드를 직접 확인할 수 있습니다.)*
 3. PoE2 인게임 **설정 → 그래픽 → 디스플레이 모드**를 **`[창모드 전체화면]`**으로 설정합니다.
 
-### 3. 주요 기능 (`v8.9.2`)
+### 3. 주요 기능 (`v8.9.3`)
+* **Windows Defender 오탐 방지 런처 정화 (`v8.9.3`):** 배치 파일의 `conhost --headless`·Base64·동적 BOM 덮어쓰기 로직을 제거하고, `overlay_helper.ps1`의 `GetAsyncKeyState`를 .NET 표준 API(`Control.MouseButtons`)로 교체 및 민감한 브라우저 플래그를 정리해 실행 파일 오탐·삭제 위험을 대폭 낮췄습니다.
 * **지형 패턴 신뢰도 배지 & 22개 구역 실전 힌트·스피드런 팁:** 74개 전 구역에 **`확정 / 높음 / 보통 / 랜덤`** 신뢰도 배지를 표시하고, PoE2DB 공식 용어 기준 실전 길찾기 단서와 CP 부활 대사·노래 스킵 팁을 한/영 동시 제공합니다.
 * **핵심 10구역 특수 타일 · 벽 타기 도식 & 6구역 `[시드 A / B]` 전환:** 바퀴·갈비뼈·머리·날개·왕관·G타일 실루엣과 네온 벽 타기(Wall-Hug) 가이드 선을 반영하고, 시드 반전이 잦은 6개 구역(`클리어펠`, `저택 성벽`, `오검 저택`, `바스티리 외곽`, `묻힌 성소`, `데샤르`)에 1클릭 **`[시드 A / B]`** 전환 토글을 제공합니다.
 * **5색 전술 시각 구분 · 2배 아이콘 · 미니맵 폰트 `+20%` 가림 방지:** `시안(환경 힌트)` · `레드(보스 전용)` · `순금 골드(영구 보상)` · `네온 라임(시즌 고정 보상)` · `라벤더 퍼플(고정 보상)` 5색 체계와 2배 확대 아이콘, 반투명 가림 방지 `+20%` 라벨로 반투명 오버레이에서도 즉각 판독됩니다.
@@ -64,7 +65,8 @@ Over long play sessions, `Client.txt` (or `KakaoClient.txt`) inside the game's `
    * If a blue **Windows protected your PC** prompt appears, click **`[More info] -> [Run anyway]`**. *(Standard notice for unsigned personal scripts; inspect `overlay_helper.ps1` in Notepad anytime.)*
 3. Set PoE2 **Options -> Graphics -> Display Mode** to **`[Windowed Fullscreen]`**.
 
-### 3. Key Features (`v8.9.2`)
+### 3. Key Features (`v8.9.3`)
+* **Windows Defender False-Positive Mitigation (`v8.9.3`):** Removed `conhost --headless`, Base64 decoding, and self-modifying BOM rewrite from batch launchers; replaced Win32 `GetAsyncKeyState` with standard .NET `Control.MouseButtons` and trimmed sensitive Chromium flags in `overlay_helper.ps1`.
 * **Pattern Confidence Badges & 22-Zone Practical Hints:** Displays **`Certain / High / Medium / Random`** layout confidence across all 74 zones, paired with PoE2DB-verified pathfinding cues and speedrun CP-respawn tips in both EN and KR.
 * **10 Special-Tile & Wall-Hug Diagrams + 6-Zone `[Seed A / B]` Switcher:** Renders Wheel, Ribbed, Head, Wing, Crown, and G-tile silhouettes with neon Wall-Hug lines, plus 1-click **`[Seed A / B]`** layout toggles for 6 mirrored/rotated zones (`Clearfell`, `Manor Ramparts`, `Ogham Manor`, `Vastiri Outskirts`, `Buried Shrines`, `Deshar`).
 * **5-Color Hierarchy · 2x Minimap Icons · `+20%` Anti-Occlusion Labels:** High-contrast colors for `Cyan (Hints)`, `Crimson Red (Boss)`, `Pure Gold (Permanent)`, `Neon Lime (Season Fixed)`, and `Lavender Purple (Fixed)`, with 2x icons and translucent `+20%` labels that never obscure terrain lines.
